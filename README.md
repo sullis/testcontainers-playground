@@ -50,6 +50,12 @@ Versions are managed in [`pom.xml`](pom.xml), which is the source of truth:
 
 Dependency updates are automated with Dependabot, and CI builds on every push and pull request to `main`.
 
+## AWS Emulator
+
+- https://aws.amazon.com/about-aws/whats-new/2026/11/aws-emulator-now-available/
+- https://aws.amazon.com/products/developer-tools/emulator/
+- https://github.com/aws/aws-emulator
+
 ## License
 
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)

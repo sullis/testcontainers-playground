@@ -1,10 +1,10 @@
 # testcontainers-playground
 
-A Java playground for experimenting with [Testcontainers](https://java.testcontainers.org) and local AWS service emulators.
+A Java playground for experimenting with [Testcontainers](https://java.testcontainers.org), local AWS service emulators, Toxiproxy, and Cassandra.
 
 ## What's inside
 
-Each test class starts one container for the whole class and exercises the AWS SDK v2 **async** clients against it:
+Each test class manages its container lifecycle for the class:
 
 | Test class | Container | Service | What the test does |
 |---|---|---|---|
@@ -12,10 +12,12 @@ Each test class starts one container for the whole class and exercises the AWS S
 | [`S3MockTest`](src/test/java/io/github/sullis/testcontainers/playground/S3MockTest.java) | `adobe/s3mock:5.2.3` | S3 | create bucket, put object, get object as a blocking input stream |
 | [`LocalstackTest`](src/test/java/io/github/sullis/testcontainers/playground/LocalstackTest.java) | `localstack/localstack:4.4.0` | Kinesis | create stream, wait until it exists, put record |
 | [`LocalstackTest`](src/test/java/io/github/sullis/testcontainers/playground/LocalstackTest.java) | `localstack/localstack:4.4.0` | CloudWatch | put metric data, list metrics — currently `@Disabled` |
+| [`ToxiproxyTest`](src/test/java/io/github/sullis/testcontainers/playground/ToxiproxyTest.java) | `ghcr.io/shopify/toxiproxy:2.13.0` + `amazon/dynamodb-local:3.3.1` | Toxiproxy / DynamoDB | verify version, inject downstream latency toxic, disable and re-enable proxy |
+| [`CassandraTest`](src/test/java/io/github/sullis/testcontainers/playground/CassandraTest.java) | `cassandra:5.0.9` | Cassandra | verify `system.local` release version, create keyspace and table, prepared-statement insert/select/delete, drop keyspace |
 
 LocalStack is pinned to `4.4.0`, a release from before March 2026 that runs without an auth token. Releases since `2026.3.0` require a LocalStack account and token.
 
-Every test is a JUnit 5 parameterized test that runs twice, once per async HTTP client:
+The AWS service tests (`DynamoDbLocalTest`, `S3MockTest`, `LocalstackTest`, and `AwsEmulatorTest`) are parameterized to run against both AWS SDK v2 async HTTP clients:
 
 - `NettyNioAsyncHttpClient`
 - `AwsCrtAsyncHttpClient`
@@ -40,9 +42,10 @@ Versions are managed in [`pom.xml`](pom.xml), which is the source of truth:
 
 | Dependency | Version |
 |---|---|
-| Testcontainers | 2.0.5 |
+| Testcontainers (`localstack`, `toxiproxy`, `cassandra`) | 2.0.5 |
 | JUnit | 6.1.3 |
-| AWS SDK v2 | 2.59.8 |
+| AWS SDK v2 | 2.59.11 |
+| Apache Cassandra Java Driver (`java-driver-core`) | 4.19.4 |
 | AssertJ | 4.0.0-M1 |
 | Apache Commons Lang | 3.22.0 |
 | SLF4J | 2.0.20 |

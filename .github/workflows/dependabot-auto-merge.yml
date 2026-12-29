@@ -2,14 +2,16 @@ name: Dependabot auto-merge
 on: pull_request
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   build:
     if: github.actor == 'dependabot[bot]'
     uses: ./.github/workflows/shared-build.yml
   dependabot:
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     if: github.actor == 'dependabot[bot]'
     needs: [ build ]
